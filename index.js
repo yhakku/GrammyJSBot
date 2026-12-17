@@ -44,13 +44,22 @@ bot.command('saysomething', async (ctx) => {
   await ctx.reply(phrases[index]);
 });
 
+bot.command('id').filter(
+  (ctx) => {
+    return ctx.from?.id === Number(process.env.ADMIN_TG_ID);
+  },
+  async (ctx) => {
+    await ctx.reply(`Привет, админ! Твой ID: ${ctx.from.id}`);
+  },
+);
+
 bot.command('id', async (ctx) => {
   await ctx.reply(`Ваш ID: ${ctx.from.id}`);
 });
 
-bot.on('msg', async (ctx) => {
-  await ctx.reply('Пока что можно использовать только команды из меню и прислать медиа');
-});
+// bot.on('msg', async (ctx) => {
+//   await ctx.reply('Пока что можно использовать только команды из меню и прислать медиа');
+// });
 
 bot.on('msg:media', async (ctx) => {
   return ctx.reply('Получил файл. Расскладываю на биты...');
