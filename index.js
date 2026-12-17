@@ -12,6 +12,10 @@ bot.api.setMyCommands([
     command: 'saysomething',
     description: 'Получить от бота какое-либо сообщение для теста',
   },
+  {
+    command: 'id',
+    description: 'Получить от бота свой ID телеграма',
+  },
 ]);
 
 bot.command('start', async (ctx) => {
@@ -38,6 +42,14 @@ const phrases = [
 bot.command('saysomething', async (ctx) => {
   const index = Math.floor(Math.random() * phrases.length);
   await ctx.reply(phrases[index]);
+});
+
+bot.command('id', async (ctx) => {
+  await ctx.reply(`Ваш ID: ${ctx.from.id}`);
+});
+
+bot.on('msg', async (ctx) => {
+  await ctx.reply('Пока что можно использовать только команды из меню и прислать медиа');
 });
 
 bot.on('msg:media', async (ctx) => {
