@@ -57,10 +57,6 @@ bot.command('id', async (ctx) => {
   await ctx.reply(`Ваш ID: ${ctx.from.id}`);
 });
 
-// bot.on('msg', async (ctx) => {
-//   await ctx.reply('Пока что можно использовать только команды из меню и прислать медиа');
-// });
-
 bot.on('msg:media', async (ctx) => {
   return ctx.reply('Получил файл. Расскладываю на биты...');
 });
@@ -82,6 +78,14 @@ const phrasesForVoiceHandler = [
 bot.on(':voice', async (ctx) => {
   const index = Math.floor(Math.random() * 11);
   return ctx.reply(phrasesForVoiceHandler[index]);
+});
+
+bot.on(':file', async (ctx) => {
+  return ctx.reply('Духи не знают усталости!');
+});
+
+bot.on('msg', async (ctx) => {
+  await ctx.reply('Пока что можно использовать только команды из меню и прислать медиа');
 });
 
 bot.catch((err) => {
