@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { Bot, GrammyError, HttpError } = require('grammy');
+const { Bot, GrammyError, HttpError, Keyboard } = require('grammy');
 
 const bot = new Bot(process.env.BOT_API_KEY);
 
@@ -15,6 +15,10 @@ bot.api.setMyCommands([
   {
     command: 'id',
     description: 'Получить от бота свой ID телеграма',
+  },
+  {
+    command: 'mood',
+    description: 'Бот хочет узнать как у тебя настроение, нужно выбрать один из вариантов',
   },
 ]);
 
@@ -57,6 +61,18 @@ bot.command('id', async (ctx) => {
   await ctx.reply(`Ваш ID: ${ctx.from.id}`);
 });
 
+bot.command('mood', async (ctx) => {
+  const moodLabels = ['Хорошо', 'Норм', 'Плохо'];
+  const rows = moodLabels.map((label) => {
+    return [Keyboard.text(label)];
+  });
+
+  const keyboard = Keyboard.from(rows).resized().oneTime();
+  await ctx.reply('Как настроение?', {
+    reply_markup: keyboard,
+  });
+});
+
 bot.on('msg:media', async (ctx) => {
   return ctx.reply('Получил файл. Расскладываю на биты...');
 });
@@ -82,6 +98,18 @@ bot.on(':voice', async (ctx) => {
 
 bot.on(':file', async (ctx) => {
   return ctx.reply('Духи не знают усталости!');
+});
+
+bot.hears('Хорошо', async (ctx) => {
+  await ctx.reply('Круто!');
+});
+
+bot.hears('Норм', async (ctx) => {
+  await ctx.reply('Надеюсь скоро будет лучше');
+});
+
+bot.hears('Плохо', async (ctx) => {
+  await ctx.reply('Крепись');
 });
 
 bot.on('msg', async (ctx) => {
