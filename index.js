@@ -20,6 +20,10 @@ bot.api.setMyCommands([
     command: 'mood',
     description: 'Бот хочет узнать как у тебя настроение, нужно выбрать один из вариантов',
   },
+  {
+    command: 'share',
+    description: 'Клавиатура с возможностью поделиться контактом, гео и создать опрос',
+  },
 ]);
 
 bot.command('start', async (ctx) => {
@@ -71,6 +75,31 @@ bot.command('mood', async (ctx) => {
   await ctx.reply('Как настроение?', {
     reply_markup: keyboard,
   });
+});
+
+bot.command('share', async (ctx) => {
+  const shareKeyboard = new Keyboard()
+    .requestContact('Контакт')
+    .requestLocation('Гео')
+    .requestPoll('Опрос')
+    .resized()
+    .oneTime();
+
+  await ctx.reply('Чем поделишься?', {
+    reply_markup: shareKeyboard,
+  });
+});
+
+bot.on(':location', async (ctx) => {
+  await ctx.reply('Не завидую...');
+});
+
+bot.on(':contact', async (ctx) => {
+  await ctx.reply('Красивый номер!');
+});
+
+bot.on(':poll', async (ctx) => {
+  await ctx.reply('Интересно...');
 });
 
 bot.on('msg:media', async (ctx) => {
