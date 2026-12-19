@@ -71,7 +71,7 @@ bot.command('mood', async (ctx) => {
     return [Keyboard.text(label)];
   });
 
-  const keyboard = Keyboard.from(rows).resized().oneTime();
+  const keyboard = Keyboard.from(rows).resized().placeholder('Надеюсь всё хорошо...').oneTime();
   await ctx.reply('Как настроение?', {
     reply_markup: keyboard,
   });
@@ -83,6 +83,7 @@ bot.command('share', async (ctx) => {
     .requestLocation('Гео')
     .requestPoll('Опрос')
     .resized()
+    .placeholder('Выбери вариант')
     .oneTime();
 
   await ctx.reply('Чем поделишься?', {
