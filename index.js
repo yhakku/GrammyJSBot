@@ -9,6 +9,10 @@ bot.api.setMyCommands([
     description: 'Запуск бота',
   },
   {
+    command: 'channel',
+    description: 'Перейти в тг-канал',
+  },
+  {
     command: 'choice',
     description: 'Выбрать цифру из предложенных',
   },
@@ -50,6 +54,14 @@ const phrases = [
   'Ты так долго носишь маску, что забываешь, кто ты был под ней',
   'Когда вы читаете, не пытайтесь угадывать, что думает автор. Думайте сами',
 ];
+
+bot.command('channel', async (ctx) => {
+  const inlineKeyboard = new InlineKeyboard().url('Перейти в тг-канал', process.env.TG_CHANNEL);
+
+  await ctx.reply('Нажми на кнопку', {
+    reply_markup: inlineKeyboard,
+  });
+});
 
 bot.command('choice', async (ctx) => {
   const inlineKeyboard = new InlineKeyboard()
