@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { Bot, GrammyError, HttpError, Keyboard } = require('grammy');
+const { Bot, GrammyError, HttpError, Keyboard, InlineKeyboard } = require('grammy');
 
 const bot = new Bot(process.env.BOT_API_KEY);
 
@@ -7,6 +7,10 @@ bot.api.setMyCommands([
   {
     command: 'start',
     description: 'Запуск бота',
+  },
+  {
+    command: 'choice',
+    description: 'Выбрать цифру из предложенных',
   },
   {
     command: 'saysomething',
@@ -46,6 +50,25 @@ const phrases = [
   'Ты так долго носишь маску, что забываешь, кто ты был под ней',
   'Когда вы читаете, не пытайтесь угадывать, что думает автор. Думайте сами',
 ];
+
+bot.command('choice', async (ctx) => {
+  const inlineKeyboard = new InlineKeyboard()
+    .text('1', 'button-1')
+    .row()
+    .text('2', 'button-2')
+    .row()
+    .text('3', 'button-3');
+
+  await ctx.reply('Выберите цифру', {
+    reply_markup: inlineKeyboard,
+  });
+});
+
+bot.callbackQuery(/button-[1-3]/, async (ctx) => {
+  await ctx.answerCallbackQuery();
+  const digit = String(ctx.callbackQuery.data).slice(7);
+  await ctx.reply(`Вы выбрали цифру ${digit}`);
+});
 
 bot.command('saysomething', async (ctx) => {
   const index = Math.floor(Math.random() * phrases.length);
