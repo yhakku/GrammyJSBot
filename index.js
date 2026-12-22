@@ -1,12 +1,18 @@
 require('dotenv').config();
 const { Bot, GrammyError, HttpError, Keyboard, InlineKeyboard } = require('grammy');
+const { hydrate } = require('@grammyjs/hydrate');
 
 const bot = new Bot(process.env.BOT_API_KEY);
+bot.use(hydrate());
 
 bot.api.setMyCommands([
   {
     command: 'start',
     description: 'Запуск бота',
+  },
+  {
+    command: 'order',
+    description: 'Информация о заказе',
   },
   {
     command: 'channel',
@@ -38,22 +44,38 @@ bot.command('start', async (ctx) => {
   await ctx.reply('Привет! Я — бот');
 });
 
-const phrases = [
-  'Жизнь как коробка шоколадных конфет: никогда не знаешь, какая начинка тебе попадется',
-  'Мы ходим на работу, которую ненавидим, чтобы купить вещи, которые нам не нужны',
-  'Признавать свои ошибки тяжело, особенно, когда долго ошибался',
-  'Высказывать свои мысли вслух может быть опасно',
-  'Знаете, забавно получается: начинаешь ценить радости жизни, только когда оказываешься вдали от дома',
-  'Что бы делало твое добро, если бы не существовало зла, и как бы выглядела земля, если бы с нее исчезли тени?',
-  'Я не хочу выживать. Я хочу жить',
-  'У каждого свой ад — это не обязательно огонь и смола! Наш ад — это жизнь впустую',
-  'Честность – понятие растяжимое. Сказала честно, а сделала подло',
-  'Нет ничего лучше, чем быть дома',
-  'Нет ничего лучше, чем быть дома',
-  'Часто преступление для одного становится позором для другого',
-  'Ты так долго носишь маску, что забываешь, кто ты был под ней',
-  'Когда вы читаете, не пытайтесь угадывать, что думает автор. Думайте сами',
-];
+const orderKeyboard = new InlineKeyboard()
+  .text('Статус заказа', 'order-status')
+  .row()
+  .text('Написать в поддержку', 'support');
+const backKeyboard = new InlineKeyboard().text('Назад', 'back');
+
+bot.command('order', async (ctx) => {
+  await ctx.reply('Выберите пункт меню', {
+    reply_markup: orderKeyboard,
+  });
+});
+
+bot.callbackQuery('order-status', async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.callbackQuery.message.editText('Статус заказа: Готовится', {
+    reply_markup: backKeyboard,
+  });
+});
+
+bot.callbackQuery('support', async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.callbackQuery.message.editText('Напишите ваш вопрос', {
+    reply_markup: backKeyboard,
+  });
+});
+
+bot.callbackQuery('back', async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.callbackQuery.message.editText('Выберите пункт меню', {
+    reply_markup: orderKeyboard,
+  });
+});
 
 bot.command('channel', async (ctx) => {
   const inlineKeyboard = new InlineKeyboard().url('Перейти в тг-канал', process.env.TG_CHANNEL);
@@ -81,6 +103,23 @@ bot.callbackQuery(/button-[1-3]/, async (ctx) => {
   const digit = String(ctx.callbackQuery.data).slice(7);
   await ctx.reply(`Вы выбрали цифру ${digit}`);
 });
+
+const phrases = [
+  'Жизнь как коробка шоколадных конфет: никогда не знаешь, какая начинка тебе попадется',
+  'Мы ходим на работу, которую ненавидим, чтобы купить вещи, которые нам не нужны',
+  'Признавать свои ошибки тяжело, особенно, когда долго ошибался',
+  'Высказывать свои мысли вслух может быть опасно',
+  'Знаете, забавно получается: начинаешь ценить радости жизни, только когда оказываешься вдали от дома',
+  'Что бы делало твое добро, если бы не существовало зла, и как бы выглядела земля, если бы с нее исчезли тени?',
+  'Я не хочу выживать. Я хочу жить',
+  'У каждого свой ад — это не обязательно огонь и смола! Наш ад — это жизнь впустую',
+  'Честность – понятие растяжимое. Сказала честно, а сделала подло',
+  'Нет ничего лучше, чем быть дома',
+  'Нет ничего лучше, чем быть дома',
+  'Часто преступление для одного становится позором для другого',
+  'Ты так долго носишь маску, что забываешь, кто ты был под ней',
+  'Когда вы читаете, не пытайтесь угадывать, что думает автор. Думайте сами',
+];
 
 bot.command('saysomething', async (ctx) => {
   const index = Math.floor(Math.random() * phrases.length);
