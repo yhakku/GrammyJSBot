@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { Bot, GrammyError, HttpError, Keyboard, InlineKeyboard } = require('grammy');
 const { hydrate } = require('@grammyjs/hydrate');
+const http = require('node:http');
 
 const bot = new Bot(process.env.BOT_API_KEY);
 bot.use(hydrate());
@@ -231,6 +232,20 @@ bot.catch((err) => {
   } else {
     console.error('Unknown error:', e);
   }
+});
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/plain',
+  });
+
+  res.end('Bot is alive!');
+});
+
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`HTTP server is running on port ${PORT}`);
 });
 
 bot.start();
